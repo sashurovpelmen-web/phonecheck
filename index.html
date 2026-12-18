@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PhoneCheck">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>PhoneCheck</title>
+<style>
+:root{--bg:#0b0f0e;--card:#151b1a;--line:#26302e;--ok:#10b981;--bad:#dc2626;--mut:#8a9693;--tx:#e8efed}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 14px calc(76px + env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:14px 0 10px}h2{font-size:15px;color:var(--ok);margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+input,select,button{font:inherit;color:var(--tx);background:#0e1413;border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+button{background:var(--ok);color:#04130d;font-weight:700;border:0;margin-top:6px}
+button.g{background:#0e1413;color:var(--tx);border:1px solid var(--line);font-weight:500}
+button.r{background:var(--bad);color:#fff}
+.row{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:13px}.row span:first-child{color:var(--mut)}.row span:last-child{text-align:right}
+.bad{color:#f87171}.ok{color:var(--ok)}.mut{color:var(--mut);font-size:12px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;color:var(--mut);border-radius:0;margin:0;padding:12px 2px;font-size:12px;font-weight:500}
+nav button.on{color:var(--ok);box-shadow:inset 0 2px 0 var(--ok)}
+.sec{display:none}.sec.on{display:block}
+.chk{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.chk input{width:22px;height:22px;flex:none}
+.pb{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 10px}.pb i{display:block;height:100%;background:var(--ok);width:0}
+.ov{position:fixed;inset:0;z-index:50;display:none}.ov.on{display:block}
+.ov .x{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:8px;width:auto;padding:6px 12px;background:rgba(0,0,0,.6);color:#fff;z-index:2}
+#ci{position:absolute;left:8px;top:calc(env(safe-area-inset-top) + 12px);background:rgba(0,0,0,.6);padding:6px 10px;border-radius:8px;z-index:2;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.def{display:grid;grid-template-columns:22px 1fr 84px;gap:8px;align-items:center;margin:6px 0}.def input[type=checkbox]{width:20px;height:20px;padding:0}
+.big{font-size:26px;font-weight:800}
+</style></head><body>
+<h1>PhoneCheck</h1>
+
+<section class="sec on" id="s0">
+ <div class="card"><input id="q" placeholder="Поиск модели: iPhone 11, S21, Poco X3…" autocomplete="off"></div>
+ <div id="models"></div>
+</section>
+
+<section class="sec" id="s1">
+ <div class="card"><h2>Экран</h2>
+  <button id="tColor">Выгорание и битые пиксели</button>
+  <button class="g" id="tTouch">Тачскрин и мультитач</button></div>
+ <div class="card"><h2>Звук</h2>
+  <div class="three"><button class="g" data-t="-1">◀ Лев.</button><button class="g" data-t="0">Оба</button><button class="g" data-t="1">Прав. ▶</button></div>
+  <div class="two"><button class="g" id="f440">440 Гц</button><button class="g" id="f1000">1000 Гц</button></div>
+  <button id="mic">Микрофон: уровень</button>
+  <div class="pb"><i id="mbar"></i></div><div class="mut" id="mmsg">Нужен HTTPS (GitHub Pages подходит) и разрешение.</div></div>
+ <div class="card"><h2>Это устройство (из браузера)</h2><div id="dev"></div></div>
+</section>
+
+<section class="sec" id="s2">
+ <div class="card"><h2>Осмотр у продавца</h2><div class="pb"><i id="cbar"></i></div><div id="chk"></div>
+  <button class="g" id="cres">Сбросить</button></div>
+</section>
+
+<section class="sec" id="s3">
+ <div class="card"><h2>Калькулятор сделки</h2>
+  <div class="two"><input id="name" placeholder="Модель / лот"><input id="price" type="number" inputmode="numeric" placeholder="Цена продавца ₽"></div>
+  <div class="two" style="margin-top:8px"><input id="sale" type="number" inputmode="numeric" placeholder="Продажа на Авито ₽"><input id="mg" type="number" inputmode="numeric" placeholder="Мин. маржа %" value="15"></div>
+  <div id="defs" style="margin-top:8px"></div>
+  <div class="row"><span>Дефекты итого</span><span id="rd">0 ₽</span></div>
+  <div class="row"><span>Максимальная цена выкупа</span><span class="big ok" id="rmax">—</span></div>
+  <div class="row"><span>Чистая прибыль</span><span class="big" id="rp">—</span></div>
+  <div class="row"><span>Доходность</span><span id="rpc">—</span></div>
+  <button id="save">Сохранить в историю</button></div>
+ <div class="card"><h2>История</h2><div id="hist"></div></div>
+</section>
+
+<nav><button class="on" data-s="0">База</button><button data-s="1">Тесты</button><button data-s="2">Чек-лист</button><button data-s="3">Сделка</button></nav>
+
+<div class="ov" id="ovColor"></div>
+<div class="ov" id="ovTouch" style="background:#000"><div id="ci"></div><button class="x" id="tx">Закрыть</button><canvas id="cv"></canvas></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+/* табы */
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.sec').forEach(s=>s.classList.toggle('on',s.id==='s'+b.dataset.s));scrollTo(0,0)});
+
+/* БАЗА МОДЕЛЕЙ: [модель, процессор, матрица, Гц, память, код, болячки] */
+const CODE={a:'*#06#',s:'*#0*#',x:'*#*#6484#*#*',r:'*#899#',h:'*#*#2846579#*#*',p:'*#*#4636#*#*'};
+const CN={a:'IMEI (остальное — Настройки → Основные → Об этом устройстве)',s:'Samsung: заводское меню',x:'Xiaomi/Poco/Redmi: CIT-меню',r:'Realme/Oppo/OnePlus: тест-меню',h:'Huawei/Honor: проектное меню',p:'Pixel: информация о телефоне'};
+const M=[
+['iPhone 6s','A9','LCD IPS','60','16/32/64/128','a','Износ АКБ почти всегда высокий; проверить 3D Touch и Touch ID после замены дисплея.'],
+['iPhone 7','A10 Fusion','LCD IPS','60','32/128/256','a','Сильный износ АКБ; кнопка Home не механическая — проверить отклик; следы воды.'],
+['iPhone 8','A11 Bionic','LCD IPS (True Tone)','60','64/128/256','a','True Tone пропадает после замены дисплея; расслоение корпуса от вздутой АКБ.'],
+['iPhone X','A11 Bionic','OLED','60','64/256','a','Пайка материнской платы после удара; зелёная полоса и Face ID после замены; True Tone.'],
+['iPhone XR','A12 Bionic','LCD IPS','60','64/128/256','a','Меньше проблем по железу; проверить Face ID, True Tone и подсветку после замены.'],
+['iPhone XS','A12 Bionic','OLED','60','64/256/512','a','Пайка платы после падения; Face ID и шлейф; выгорание OLED.'],
+['iPhone 11','A13 Bionic','LCD IPS','60','64/128/256','a','True Tone и шлейф Face ID при замене экрана; сообщение «неизвестная деталь» в Настройках.'],
+['iPhone 12','A14 Bionic','OLED','60','64/128/256','a','Пайка платы после удара; Face ID после замены экрана; сообщения о неоригинальном дисплее.'],
+['iPhone 13','A15 Bionic','OLED','60','128/256/512','a','Face ID перестаёт работать после замены экрана без переноса микросхемы.'],
+['iPhone 14','A15 Bionic','OLED','60','128/256/512','a','Задняя крышка легко разбивается; проверить Face ID и сообщение о деталях в Настройках.'],
+['iPhone 14 Pro Max','A16 Bionic','OLED LTPO','120','128/256/512/1TB','a','Проверить ProMotion 120 Гц, Always-On, Dynamic Island, камеры 0.5x/1x/3x.'],
+['iPhone 15 Pro','A17 Pro','OLED LTPO','120','128/256/512/1TB','a','Перегрев; проверить телевик 3x, USB-C, Always-On.'],
+['iPhone 16 Pro Max','A18 Pro','OLED LTPO','120','256/512/1TB','a','Проверить кнопку Camera Control, телевик 5x, активацию и привязку к Apple ID.'],
+['Samsung Galaxy S20','Snapdragon 865 / Exynos 990','AMOLED','120','128/256 (8/12 ГБ ОЗУ)','s','Зелёные и розовые полосы на дисплее; выгорание; перегрев Exynos.'],
+['Samsung Galaxy S21','Exynos 2100 / Snapdragon 888','AMOLED','120','128/256 (8 ГБ ОЗУ)','s','Зелёные полосы и выгорание; пластиковая крышка; износ АКБ.'],
+['Samsung Galaxy S22','Snapdragon 8 Gen 1 / Exynos 2200','AMOLED','120','128/256 (8 ГБ ОЗУ)','s','Перегрев и троттлинг; зелёная линия; слабая АКБ.'],
+['Samsung Galaxy S23','Snapdragon 8 Gen 2','AMOLED','120','128/256/512 (8 ГБ ОЗУ)','s','Проверить камеры и зарядку; следы замены экрана.'],
+['Samsung Galaxy S24 Ultra','Snapdragon 8 Gen 3','AMOLED LTPO','120','256/512/1TB (12 ГБ ОЗУ)','s','Много подделок: ОЗУ 12 ГБ, 120 Гц, HDR10+, S Pen (BLE), камера 200 Мп.'],
+['Samsung Galaxy A52','Snapdragon 720G','AMOLED / Super AMOLED','90','128/256','s','Проверить сканер отпечатка в экране; полосы; износ АКБ.'],
+['Xiaomi Redmi Note 12','Snapdragon 685','AMOLED','120','128/256','x','Часто «серая» прошивка; проверить блокировку Mi Account.'],
+['Xiaomi 13','Snapdragon 8 Gen 2','AMOLED','120','256/512','x','Проверить региональную прошивку, камеры Leica, зарядку 67 Вт.'],
+['Poco X3 Pro','Snapdragon 860','LCD IPS','120','128/256','x','Перегрев, возможный отвал процессора и bootloop; проверить Mi Account и разблокированный загрузчик.'],
+['Poco F5','Snapdragon 7+ Gen 2','AMOLED','120','256/512','x','Проверить Mi Account, греется под нагрузкой.'],
+['Realme GT Neo 3','Dimensity 8100','AMOLED','120','128/256','r','Быстрая зарядка 150 Вт: проверить ток; следы замены АКБ.'],
+['Realme 9 Pro','Snapdragon 695','LCD IPS','120','128/256','r','Проверить яркость экрана и корпус на сколы.'],
+['OnePlus 9','Snapdragon 888','AMOLED','120','128/256','r','Зелёный оттенок экрана; зарядка Warp.'],
+['Honor 50','Snapdragon 778G','AMOLED','120','128/256','h','Сервисы Google работают не на всех экземплярах; проверить прошивку.'],
+['Google Pixel 6','Tensor G1','AMOLED','90','128/256','p','Экранный сканер отпечатка капризен; проблемы связи; износ АКБ.'],
+['Google Pixel 7','Tensor G2','AMOLED','90','128/256','p','Проверить сканер отпечатка и стекло камеры.'],
+['Google Pixel 8','Tensor G3','OLED Actua','120','128/256','p','Проверить связь, температуру и зарядку.']
+];
+function renderModels(){const q=$('#q').value.trim().toLowerCase();const out=M.filter(m=>m[0].toLowerCase().includes(q));
+ $('#models').innerHTML=out.length?out.map((m,i)=>`<div class="card"><h2>${m[0]}</h2>
+ <div class="row"><span>Процессор</span><span>${m[1]}</span></div><div class="row"><span>Матрица</span><span>${m[2]}</span></div>
+ <div class="row"><span>Частота</span><span>${m[3]} Гц</span></div><div class="row"><span>Память</span><span>${m[4]}</span></div>
+ <div class="row"><span>${CN[m[5]]}</span><span><b>${CODE[m[5]]}</b></span></div>
+ <div class="bad" style="margin:8px 0 4px;font-size:13px">⚠ ${m[6]}</div>
+ <button class="g" data-c="${CODE[m[5]]}">Скопировать код</button></div>`).join(''):'<div class="card mut">Не найдено. База небольшая — расширяйте массив M в index.html.</div>'}
+$('#q').oninput=renderModels;renderModels();
+$('#models').onclick=e=>{const c=e.target.dataset.c;if(!c)return;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>e.target.textContent='Скопировано',()=>{prompt('Скопируйте код',c)})};
+
+/* ТЕСТЫ */
+const ov=$('#ovColor'),cols=['#fff','#808080','#f00','#0f0','#00f','#000'];let ci=0;
+$('#tColor').onclick=()=>{ci=0;ov.style.background=cols[0];ov.classList.add('on');if(ov.requestFullscreen)ov.requestFullscreen().catch(()=>{})};
+ov.onclick=()=>{ci++;if(ci>=cols.length){ov.classList.remove('on');if(document.fullscreenElement)document.exitFullscreen();return}ov.style.background=cols[ci]};
+const T=$('#ovTouch'),cv=$('#cv'),g=cv.getContext('2d'),GC=8,GR=14;let hit,mx=0;
+function draw(){g.clearRect(0,0,cv.width,cv.height);const w=cv.width/GC,h=cv.height/GR;for(let y=0;y<GR;y++)for(let x=0;x<GC;x++){if(hit[y*GC+x]){g.fillStyle='#10b981';g.fillRect(x*w,y*h,w,h)}else{g.strokeStyle='#333';g.strokeRect(x*w,y*h,w,h)}}}
+function mark(e){e.preventDefault();const n=e.touches.length;mx=Math.max(mx,n);$('#ci').textContent=`Касаний: ${n} · максимум: ${mx}`;for(const t of e.touches){const x=Math.min(GC-1,Math.floor(t.clientX/innerWidth*GC)),y=Math.min(GR-1,Math.floor(t.clientY/innerHeight*GR));hit[y*GC+x]=1}draw()}
+$('#tTouch').onclick=()=>{cv.width=innerWidth;cv.height=innerHeight;hit=new Array(GC*GR).fill(0);mx=0;$('#ci').textContent='Касаний: 0 · максимум: 0';T.classList.add('on');draw()};
+['touchstart','touchmove','touchend'].forEach(k=>cv.addEventListener(k,mark,{passive:false}));
+$('#tx').onclick=()=>T.classList.remove('on');
+let AC;function tone(f,pan){AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const o=AC.createOscillator(),v=AC.createGain();v.gain.value=.25;o.frequency.value=f;let n=o;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;o.connect(p);n=p}n.connect(v);v.connect(AC.destination);o.start();o.stop(AC.currentTime+1.5)}
+$$('[data-t]').forEach(b=>b.onclick=()=>tone(440,+b.dataset.t));$('#f440').onclick=()=>tone(440,0);$('#f1000').onclick=()=>tone(1000,0);
+$('#mic').onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({audio:true});AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const a=AC.createAnalyser();AC.createMediaStreamSource(s).connect(a);const d=new Uint8Array(a.fftSize);$('#mmsg').textContent='Говорите или щёлкните пальцами рядом с микрофоном';(function l(){a.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));$('#mbar').style.width=Math.min(100,m/90*100)+'%';requestAnimationFrame(l)})()}catch(e){$('#mmsg').textContent='Нет доступа к микрофону: '+e.message}};
+const dv=[['Платформа',navigator.platform],['User-Agent',navigator.userAgent],['Экран',`${screen.width}×${screen.height} @${devicePixelRatio}x → ${Math.round(screen.width*devicePixelRatio)}×${Math.round(screen.height*devicePixelRatio)}`],['Ядра CPU',navigator.hardwareConcurrency||'н/д'],['ОЗУ',navigator.deviceMemory?navigator.deviceMemory+' ГБ (округлённо)':'н/д (Safari не отдаёт)'],['Касаний макс.',navigator.maxTouchPoints]];
+$('#dev').innerHTML=dv.map(r=>`<div class="row"><span>${r[0]}</span><span style="word-break:break-all">${r[1]}</span></div>`).join('');
+
+/* ЧЕК-ЛИСТ */
+const CK=['iCloud / Apple ID: нет блокировки, выход из аккаунта выполнен','Google-аккаунт (FRP): выход, сброс без запроса','IMEI в настройках = IMEI на лотке/корпусе/коробке','Проверка по IMEI в базах (блокировки, кредит)','SIM: связь, звонок, мобильный интернет, Wi-Fi, Bluetooth','Экран: тест цветов, битые пиксели, тачскрин','True Tone / Face ID / отпечаток работают','Камеры: 0.5x / 1x / телевик, вспышка, автофокус','Динамики, микрофон, вибромотор','Зарядка: порт, быстрая зарядка, износ АКБ','Корпус: сколы, люфт крышки, следы вскрытия, лоток SIM','Сообщения о неоригинальных деталях в настройках'];
+let ck=LS('ck',{});
+function rc(){$('#chk').innerHTML=CK.map((t,i)=>`<label class="chk"><input type="checkbox" data-i="${i}" ${ck[i]?'checked':''}><span>${t}</span></label>`).join('');const n=Object.values(ck).filter(Boolean).length;$('#cbar').style.width=n/CK.length*100+'%'}
+$('#chk').onchange=e=>{ck[e.target.dataset.i]=e.target.checked;SV('ck',ck);rc()};$('#cres').onclick=()=>{ck={};SV('ck',ck);rc()};rc();
+
+/* КАЛЬКУЛЯТОР */
+const DF=[['Замена АКБ',2500],['Замена дисплея',6000],['Трещина крышки',1500],['Нет лотка SIM',500],['Замена камеры',3000],['Face ID / Touch ID не работает',5000]];
+let dc=LS('dc',DF.map(d=>({n:d[0],c:d[1],on:false})));
+$('#defs').innerHTML=dc.map((d,i)=>`<div class="def"><input type="checkbox" data-i="${i}" ${d.on?'checked':''}><span style="font-size:13px">${d.n}</span><input type="number" inputmode="numeric" data-v="${i}" value="${d.c}"></div>`).join('');
+const N=id=>parseFloat($(id).value)||0,fm=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+function calc(){const d=dc.reduce((s,x)=>s+(x.on?x.c:0),0),p=N('#price'),s=N('#sale'),m=N('#mg');
+ $('#rd').textContent=fm(d);$('#rmax').textContent=s?fm(s*(1-m/100)-d):'—';
+ const pr=s-p-d;$('#rp').textContent=s&&p?fm(pr):'—';$('#rp').className='big '+(pr>=0?'ok':'bad');$('#rpc').textContent=s&&p?(pr/(p+d)*100).toFixed(1)+'%':'—';return{d,p,s,pr}}
+$('#s3').oninput=e=>{const t=e.target;if(t.dataset.v!==undefined)dc[t.dataset.v].c=+t.value||0;calc()};
+$('#s3').onchange=e=>{const t=e.target;if(t.dataset.i!==undefined&&t.type==='checkbox'){dc[t.dataset.i].on=t.checked;calc()}SV('dc',dc)};
+let H=LS('hist',[]);
+function rh(){$('#hist').innerHTML=H.length?H.map((h,i)=>`<div class="row"><span>${h.date} · ${h.name||'без названия'}</span><span>${fm(h.p)} → <b class="${h.pr>=0?'ok':'bad'}">${fm(h.pr)}</b> <a href="#" data-del="${i}" style="color:var(--mut)">✕</a></span></div>`).join(''):'<div class="mut">Пока пусто.</div>'}
+$('#hist').onclick=e=>{if(e.target.dataset.del!==undefined){e.preventDefault();H.splice(+e.target.dataset.del,1);SV('hist',H);rh()}};
+$('#save').onclick=()=>{const r=calc();H.unshift({date:new Date().toLocaleDateString('ru-RU'),name:$('#name').value,p:r.p,s:r.s,pr:r.pr,d:r.d});SV('hist',H);rh()};
+rh();calc();
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>
